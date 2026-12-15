@@ -121,3 +121,14 @@ test("homepage conversion paths and coverage process remain explicit", async () 
   assert.match(home, /<ol class="coverage-process-grid">/);
   assert.equal((home.match(/class="coverage-step"/g) || []).length, 4);
 });
+
+test("every deployed page exposes exactly one main landmark", async () => {
+  for (const page of deployedPages) {
+    const html = await read(page);
+    const opens = html.match(/<main\b/g) ?? [];
+    const closes = html.match(/<\/main>/g) ?? [];
+    assert.equal(opens.length, 1, `${page} must have one <main> landmark`);
+    assert.equal(closes.length, 1, `${page} must close its <main> landmark`);
+    assert.ok(html.indexOf("<main") < html.indexOf("<footer class=\"site-footer\""), `${page} main must come before the footer`);
+  }
+});
